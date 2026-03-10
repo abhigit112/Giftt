@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Gift For You 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --rose: #f2a0b0;
+  --deep-rose: #d4607a;
+  --cream: #fff8f0;
+  --gold: #c9943a;
+  --gold-light: #f0d080;
+  --mauve: #b56880;
+  --text: #3a1a2a;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+}
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.page.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+#page1 {
+  background: linear-gradient(135deg, #fce4ec 0%, #fdf6e3 40%, #fce4ec 100%);
+  overflow: hidden;
+}
+#page1::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(242,160,176,0.35) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(201,148,58,0.2) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sparkle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: floatUp var(--dur, 6s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-120vh) scale(1.2); }
+}
+
+.greeting {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  color: var(--mauve);
+  margin-bottom: 1.5rem;
+  text-align: center;
+  animation: fadeDown 1s ease both;
+  padding: 0 1rem;
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.gift-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: floatBox 3s ease-in-out infinite;
+  cursor: pointer;
+  z-index: 2;
+}
+@keyframes floatBox {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+.box-container {
+  position: relative;
+  width: clamp(160px, 30vw, 220px);
+  height: clamp(140px, 25vw, 190px);
+  transition: transform 0.3s ease;
+}
+.gift-wrapper:hover .box-container { transform: scale(1.04); }
+
+.box-lid {
+  position: absolute;
+  top: 0; left: -6px; right: -6px;
+  height: 38%;
+  background: linear-gradient(135deg, #e8506a, #c02050);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 4px 12px rgba(192,32,80,0.3);
+  transition: transform 0.6s cubic-bezier(0.2,1.4,0.4,1), opacity 0.5s;
+  transform-origin: top center;
+  z-index: 3;
+}
+.gift-wrapper.opening .box-lid {
+  transform: translateY(-80px) rotateX(60deg);
+  opacity: 0;
+}
+.lid-ribbon {
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 18px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  border-radius: 2px;
+}
+.lid-bow {
+  position: absolute;
+  top: -16px; left: 50%;
+  transform: translateX(-50%);
+  width: 52px; height: 26px;
+  display: flex;
+  justify-content: center;
+}
+.lid-bow::before, .lid-bow::after {
+  content: '';
+  width: 22px; height: 22px;
+  background: var(--gold);
+  border-radius: 50% 50% 0 0;
+  position: absolute;
+  top: 0;
+}
+.lid-bow::before { left: 2px; transform: rotate(-30deg); }
+.lid-bow::after  { right: 2px; transform: rotate(30deg); }
+
+.box-body {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 68%;
+  background: linear-gradient(135deg, #f2607a, #d4304a);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 8px 24px rgba(192,32,80,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+  overflow: hidden;
+}
+.box-ribbon-h {
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 18px;
+  transform: translateX(-50%);
+  background: var(--gold);
+}
+.box-shine {
+  position: absolute;
+  top: 6px; left: 10px; right: 10px; height: 20px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.25), transparent);
+  border-radius: 4px;
+}
+
+.cta-arrow {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  animation: fadeDown 1s 0.4s ease both;
+}
+.arrow-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--deep-rose);
+  text-align: center;
+  padding: 0 1rem;
+}
+.arrow-svg { animation: bounceArrow 1.4s ease-in-out infinite; }
+@keyframes bounceArrow {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(8px); }
+}
+.open-btn {
+  margin-top: 1rem;
+  padding: 0.75rem 2.4rem;
+  background: linear-gradient(135deg, var(--deep-rose), var(--mauve));
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(212,96,122,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.open-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(212,96,122,0.55);
+}
+.open-btn:active { transform: translateY(0); }
+
+/* PAGE 2 */
+#page2 {
+  background: linear-gradient(160deg, #1a0a12 0%, #2d0f20 50%, #180812 100%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2rem 1rem 3rem;
+  align-items: center;
+}
+#page2 .inner {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.p2-header { text-align: center; animation: riseUp 0.9s 0.1s ease both; }
+.p2-tag {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--rose);
+  letter-spacing: 0.05em;
+}
+.p2-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 7vw, 4rem);
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--gold-light), var(--rose), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+  margin: 0.3rem 0;
+}
+.p2-sub {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: rgba(255,220,230,0.75);
+  font-style: italic;
+}
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg-card {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(242,160,176,0.25);
+  border-radius: 20px;
+  padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.5rem, 6vw, 3rem);
+  text-align: center;
+  backdrop-filter: blur(6px);
+  animation: riseUp 0.9s 0.3s ease both;
+  position: relative;
+}
+.msg-card::before {
+  content: '✦';
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.4rem;
+  color: var(--gold);
+  background: #2d0f20;
+  padding: 0 6px;
+}
+.msg-card p {
+  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+  color: rgba(255,235,245,0.9);
+  line-height: 1.85;
+  font-style: italic;
+}
+.msg-card .name {
+  display: block;
+  margin-top: 1.2rem;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--gold-light);
+}
+
+.sections {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.4rem;
+}
+.section-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(242,160,176,0.15);
+  border-radius: 16px;
+  padding: 1.8rem 1.4rem;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  animation: riseUp 0.9s ease both;
+}
+.section-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(242,160,176,0.5);
+  background: rgba(255,255,255,0.09);
+}
+.card-icon { font-size: 2.6rem; margin-bottom: 0.8rem; display: block; }
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--gold-light);
+  margin-bottom: 0.5rem;
+}
+.card-desc { font-size: 0.92rem; color: rgba(255,220,235,0.7); line-height: 1.6; }
+
+.tips-section { width: 100%; animation: riseUp 0.9s 0.5s ease both; }
+.tips-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--rose);
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  background: rgba(255,255,255,0.03);
+  border-left: 3px solid var(--deep-rose);
+  border-radius: 0 10px 10px 0;
+  padding: 1rem 1.2rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+.tip-item:hover { border-color: var(--gold); background: rgba(255,255,255,0.06); }
+.tip-emoji { font-size: 1.5rem; flex-shrink: 0; }
+.tip-text { font-size: 0.95rem; color: rgba(255,225,240,0.8); line-height: 1.6; }
+.tip-text strong { color: var(--rose); font-weight: 600; display: block; margin-bottom: 0.2rem; }
+
+.outfits-section { width: 100%; animation: riseUp 0.9s 0.6s ease both; }
+.outfit-scroll {
+  display: flex;
+  gap: 1.2rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--deep-rose) transparent;
+}
+.outfit-card {
+  flex: 0 0 180px;
+  background: linear-gradient(160deg, rgba(242,96,122,0.12), rgba(201,148,58,0.08));
+  border: 1px solid rgba(242,160,176,0.2);
+  border-radius: 14px;
+  padding: 1.4rem 1rem;
+  text-align: center;
+  transition: transform 0.3s;
+}
+.outfit-card:hover { transform: scale(1.04); }
+.outfit-emoji { font-size: 2.8rem; display: block; margin-bottom: 0.6rem; }
+.outfit-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--gold-light); margin-bottom: 0.3rem; }
+.outfit-vibe { font-size: 0.8rem; color: rgba(255,200,220,0.65); font-style: italic; }
+
+.p2-footer { text-align: center; padding-bottom: 1rem; animation: riseUp 0.9s 0.8s ease both; }
+.footer-msg {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  color: var(--rose);
+  opacity: 0.85;
+}
+.hearts {
+  font-size: 1.6rem;
+  display: block;
+  margin-top: 0.4rem;
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  30%       { transform: scale(1.18); }
+}
+
+#page2::-webkit-scrollbar { width: 5px; }
+#page2::-webkit-scrollbar-track { background: transparent; }
+#page2::-webkit-scrollbar-thumb { background: var(--deep-rose); border-radius: 10px; }
+
+.petal {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: radial-gradient(circle, #f8b4c4, #f06080);
+  border-radius: 0 50% 50% 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  animation: petalFall linear infinite;
+  animation-duration: var(--pdur, 8s);
+  animation-delay: var(--pdel, 0s);
+}
+@keyframes petalFall {
+  0%   { opacity: 0; transform: translateY(-30px) rotate(0deg) scale(0.8); }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(110vh) rotate(360deg) scale(1.1); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page" id="page1">
+  <div class="sparkles" id="sparkles"></div>
+  <p class="greeting">Psst… something special is waiting for you 🌸</p>
+  <div class="gift-wrapper" id="giftWrapper">
+    <div class="box-container">
+      <div class="box-lid">
+        <div class="lid-ribbon"></div>
+        <div class="lid-bow"></div>
+      </div>
+      <div class="box-body">
+        <div class="box-ribbon-h"></div>
+        <div class="box-shine"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-arrow">
+    <p class="arrow-text">A gift just for you — click to open! 🎁</p>
+    <svg class="arrow-svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4 L18 28 M8 20 L18 30 L28 20" stroke="#d4607a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <button class="open-btn" id="openBtn">Open Your Gift ✨</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page hidden" id="page2">
+  <div class="inner">
+    <header class="p2-header">
+      <p class="p2-tag">✦ A Special Birthday Surprise ✦</p>
+      <h1 class="p2-title">You're Glowing,<br>Queen 👑</h1>
+      <p class="p2-sub">Because you deserve nothing but the very best</p>
+    </header>
+
+    <div class="msg-card">
+      <p>
+        To the most radiant girl I know — today is all about YOU.
+        You light up every room you walk into, not just with your style,
+        but with your smile, your warmth, and your magic.
+        This little gift is a reminder of how beautiful, fabulous,
+        and wonderfully YOU — you truly are. 🌹
+      </p>
+      <span class="name">Happy Birthday, gorgeous! 🎂</span>
+    </div>
+
+    <div class="sections">
+      <div class="section-card" style="animation-delay:0.2s">
+        <span class="card-icon">💄</span>
+        <p class="card-title">Glam It Up</p>
+        <p class="card-desc">Your lips, your rules. A bold lip is your superpower — own it.</p>
+      </div>
+      <div class="section-card" style="animation-delay:0.3s">
+        <span class="card-icon">👗</span>
+        <p class="card-title">Dress to Shine</p>
+        <p class="card-desc">Wear what makes you feel like the main character — because you are.</p>
+      </div>
+      <div class="section-card" style="animation-delay:0.4s">
+        <span class="card-icon">✨</span>
+        <p class="card-title">Glow Inside Out</p>
+        <p class="card-desc">Skincare is self-care. Your natural glow is your best accessory.</p>
+      </div>
+      <div class="section-card" style="animation-delay:0.5s">
+        <span class="card-icon">👠</span>
+        <p class="card-title">Walk with Confidence</p>
+        <p class="card-desc">Heels, flats, sneakers — it doesn't matter. Your confidence is the outfit.</p>
+      </div>
+    </div>
+
+    <section class="tips-section">
+      <h2 class="tips-title">✦ Beauty Secrets Just For You ✦</h2>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <span class="tip-emoji">🌸</span>
+          <span class="tip-text"><strong>Morning Glow Ritual</strong>Cleanse, tone, moisturise — and always SPF. Your future skin will thank you!</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-emoji">💅</span>
+          <span class="tip-text"><strong>Nail the Moment</strong>A fresh manicure is the ultimate mood boost. Pick your power colour today.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-emoji">🌹</span>
+          <span class="tip-text"><strong>Signature Scent</strong>Find a perfume that feels like YOU — it's the invisible accessory that lingers.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-emoji">💇</span>
+          <span class="tip-text"><strong>Hair = Crown</strong>Your hair deserves a mask this week. Treat it like the crown it is.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-emoji">🍓</span>
+          <span class="tip-text"><strong>Glow From Within</strong>Drink your water, eat the berries — true radiance starts from the inside.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-emoji">🪞</span>
+          <span class="tip-text"><strong>Mirror Moment</strong>Look yourself in the eye every morning and say: "I look amazing." Because you do.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="outfits-section">
+      <h2 class="tips-title">✦ Outfit Vibes for Your Birthday ✦</h2>
+      <div class="outfit-scroll">
+        <div class="outfit-card">
+          <span class="outfit-emoji">🌸</span>
+          <p class="outfit-name">Soft &amp; Romantic</p>
+          <p class="outfit-vibe">Floral midi dress, gold hoops, nude heels</p>
+        </div>
+        <div class="outfit-card">
+          <span class="outfit-emoji">🖤</span>
+          <p class="outfit-name">Chic &amp; Bold</p>
+          <p class="outfit-vibe">Little black dress, statement bag, strappy heels</p>
+        </div>
+        <div class="outfit-card">
+          <span class="outfit-emoji">✨</span>
+          <p class="outfit-name">Glam Queen</p>
+          <p class="outfit-vibe">Sequin co-ord, false lashes, block heels</p>
+        </div>
+        <div class="outfit-card">
+          <span class="outfit-emoji">🌿</span>
+          <p class="outfit-name">Boho Soul</p>
+          <p class="outfit-vibe">Flowy maxi skirt, crop top, layered necklaces</p>
+        </div>
+        <div class="outfit-card">
+          <span class="outfit-emoji">🩷</span>
+          <p class="outfit-name">Coquette Dream</p>
+          <p class="outfit-vibe">Pink satin slip dress, lace details, ballet flats</p>
+        </div>
+        <div class="outfit-card">
+          <span class="outfit-emoji">💙</span>
+          <p class="outfit-name">Street Chic</p>
+          <p class="outfit-vibe">Wide-leg jeans, oversized blazer, chunky sneakers</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="p2-footer">
+      <p class="footer-msg">Wishing you a day as beautiful as you are 🌹</p>
+      <span class="hearts">💖 💕 💗</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  // SPARKLES
+  var cont = document.getElementById('sparkles');
+  for (var i = 0; i < 28; i++) {
+    var s = document.createElement('div');
+    s.className = 'sparkle';
+    var sz = (4 + Math.random() * 6).toFixed(1) + 'px';
+    s.style.cssText =
+      'left:' + (Math.random() * 100).toFixed(1) + '%;' +
+      'top:'  + (Math.random() * 100).toFixed(1) + '%;' +
+      '--dur:' + (4 + Math.random() * 6).toFixed(1) + 's;' +
+      '--del:' + (Math.random() * 6).toFixed(1) + 's;' +
+      'width:' + sz + ';height:' + sz + ';' +
+      'background:' + (Math.random() > 0.5 ? '#f0d080' : '#f2a0b0') + ';';
+    cont.appendChild(s);
+  }
+
+  // PETALS
+  function addPetals() {
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement('div');
+      p.className = 'petal';
+      p.style.cssText =
+        'left:' + (Math.random() * 100).toFixed(1) + '%;' +
+        'top:-20px;' +
+        '--pdur:' + (7 + Math.random() * 8).toFixed(1) + 's;' +
+        '--pdel:' + (Math.random() * 10).toFixed(1) + 's;';
+      document.body.appendChild(p);
+    }
+  }
+
+  // CONFETTI
+  var canvas = document.getElementById('confetti-canvas');
+  var ctx = canvas.getContext('2d');
+  var pieces = [];
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function launchConfetti() {
+    canvas.style.display = 'block';
+    pieces = [];
+    var colors = ['#f2a0b0','#d4607a','#f0d080','#c9943a','#ffffff','#f9c0d0','#b56880'];
+    for (var i = 0; i < 180; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: 5 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2 + Math.random() * 5,
+        rot: Math.random() * 360,
+        rv: (Math.random() - 0.5) * 8,
+        shape: Math.random() > 0.5 ? 'rect' : 'circle'
+      });
+    }
+    animateConfetti();
+    setTimeout(function () { canvas.style.display = 'none'; }, 3500);
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var alive = false;
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i];
+      if (p.y < canvas.height + 20) alive = true;
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.rot += p.rv;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle   = p.color;
+      ctx.globalAlpha = 0.88;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.r / 2, -p.r * 0.6, p.r, p.r * 1.2);
+      }
+      ctx.restore();
+    }
+    if (alive) requestAnimationFrame(animateConfetti);
+  }
+
+  // OPEN GIFT
+  var opened = false;
+  function openGift() {
+    if (opened) return;
+    opened = true;
+    document.getElementById('giftWrapper').classList.add('opening');
+    launchConfetti();
+    setTimeout(function () {
+      document.getElementById('page1').classList.add('hidden');
+      var p2 = document.getElementById('page2');
+      p2.classList.remove('hidden');
+      p2.scrollTop = 0;
+      addPetals();
+    }, 700);
+  }
+
+  document.getElementById('giftWrapper').addEventListener('click', openGift);
+  document.getElementById('openBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    openGift();
+  });
+
+})();
+</script>
+</body>
+</html>
